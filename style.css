@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  color: #29213f;
+  background: #fffdfa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 1rem; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+a { color: #295c60; text-underline-offset: .22em; }
+a:focus-visible { outline: 3px solid #5e4390; outline-offset: 4px; border-radius: 4px; }
+.frame { max-width: 58rem; width: calc(100% - 3rem); margin: auto; }
+.masthead { background: linear-gradient(112deg, #ede4fc, #faf0fd 52%, #fce9ca); border-bottom: 1px solid #decbe8; }
+.masthead .frame { padding: clamp(1.7rem, 5vw, 3.1rem) 0; }
+.overview { display: inline-block; padding: .25rem 0; font-weight: 800; color: #513877; }
+h1, h2, h3 { margin: 0; color: #3d2d59; letter-spacing: -.035em; line-height: 1.4; }
+h1 { margin: .55rem 0 .35rem; font-size: clamp(1.85rem, 5vw, 3.25rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: 1.16rem; margin: 1.7rem 0 .35rem; }
+p { margin: .45rem 0 .9rem; }
+.masthead p, .edition { color: #574a6e; margin-bottom: 0; }
+main.frame { padding: clamp(1.5rem, 4vw, 2.8rem) 0 3rem; }
+.draft { background: #fff0cf; border: 1px solid #d8bb82; border-radius: 12px; padding: .75rem 1rem; margin: 0 0 1.25rem; }
+.game-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem; margin-bottom: 2.45rem; }
+.game-link { background: #f2ebfb; border: 1px solid #dfd1f0; border-radius: 14px; padding: .9rem 1.15rem; text-decoration: none; min-height: 4.5rem; }
+.game-link:nth-child(even) { background: #e9f6ef; border-color: #cde3d6; }
+.game-link strong { display: block; font-size: 1.1rem; color: #3d2d59; }
+.game-link span { color: #473b59; }
+.game-link:hover strong { text-decoration: underline; }
+article { max-width: 48rem; }
+article + article, #inquiries { border-top: 1px solid #ded3e4; margin-top: 2.35rem; padding-top: 2rem; }
+.edition { font-size: .9rem; }
+.more a { display: inline-block; padding-block: .45rem; }
+.sources { padding-left: 1.25rem; }
+.sources li { padding-block: .25rem; }
+footer { border-top: 1px solid #ded3e4; padding: 1.1rem 0 2rem; color: #574a6e; font-size: .92rem; }
+.change-log { margin: .7rem 0 0; padding-left: 1.2rem; }
+@media (max-width: 475px) {
+  .frame { width: calc(100% - 2rem); }
+  .game-nav { margin-bottom: 1.5rem; }
+}
