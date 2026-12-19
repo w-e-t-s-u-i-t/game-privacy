@@ -41,6 +41,12 @@ def load_games():
             raise ValueError(f"{source.name}에 필요한 항목이 비어 있습니다. {', '.join(missing)}")
         if game["profile"] not in PROFILES:
             raise ValueError(f"{source.name}의 데이터 처리 방식에 맞는 방침을 build.py에 추가하세요.")
+        if "offline_variant" in game:
+            offline = game["offline_variant"]
+            if (game["profile"] != "local-google-rewarded-test" or not isinstance(offline, dict)
+                    or set(offline) != {"version", "behavior"}
+                    or not all(isinstance(value, str) and value.strip() for value in offline.values())):
+                raise ValueError(f"{source.name}에 오프라인 테스트판의 버전과 동작을 입력하세요.")
         date.fromisoformat(game["revision_date"])
         if game["package"] in packages:
             raise ValueError(f"중복 앱 패키지입니다. {game['package']}")
@@ -87,10 +93,20 @@ def render_document(title, description, body, prefix, draft=False):
 
 def game_policy(slug, game):
     g = {key: escape(game[key]) for key in COMMON_FIELDS}
+    offline = game.get("offline_variant")
+    edition = f"{g['version']} 기준"
+    offline_policy = ""
+    ads_title = "광고와 동의 관리"
+    if offline:
+        edition = "Android 테스트판 기준"
+        offline_policy = f"""
+    <h3>오프라인 테스트판 · {escape(offline['version'])}</h3>
+    <p>{escape(offline['behavior'])}</p>"""
+        ads_title = f"Google 테스트 광고 후보판 · {g['version']}"
     ads = ""
     if game["profile"] == "local-google-rewarded-test":
         ads = f"""
-    <h3>광고와 동의 관리</h3>
+    <h3>{ads_title}</h3>
     <p>{escape(game['ad_trigger'])}</p>
     <p>Google Mobile Ads SDK와 Google의 동의 관리 도구인 UMP를 이용합니다. Google은 광고 제공과 측정, 분석, 부정 이용 방지 등을 위해
     IP 주소와 그로부터 추정한 대략적인 위치, 앱 실행·탭·광고 시청 같은 상호작용, 성능과 오류 정보, 앱 세트 ID 등 기기 또는 계정 관련
@@ -107,14 +123,14 @@ def game_policy(slug, game):
     return f"""
   <article id="{slug}" aria-label="{g['name']} 개인정보처리방침">
     <h2>{g['name']}</h2>
-    <p class="edition">{g['version']} 기준 · 작성일 <time datetime="{g['revision_date']}">{g['revision_date']}</time></p>
+    <p class="edition">{edition} · 작성일 <time datetime="{g['revision_date']}">{g['revision_date']}</time></p>
     <h3>이 기기에 저장하는 정보</h3>
     <p>게임은 회원 가입 없이 플레이할 수 있습니다. {g['saved_data']} 운영자는 별도 서버에 게임 진행 기록을 저장하지 않습니다.</p>
     <h3>게임 기록의 보관과 삭제</h3>
     <p>게임 기록은 새 기록이 저장되거나 이용자가 삭제할 때까지 기기에 보관됩니다.
     Android에서는 기기의 앱 저장 공간 데이터를 지우거나 앱을 삭제하세요. 웹에서는 이 게임의 브라우저 저장 데이터를 지울 수 있습니다.
     삭제한 기록은 복구할 수 없습니다.</p>
-    {ads}
+    {offline_policy}{ads}
   </article>"""
 
 
@@ -132,7 +148,10 @@ def common_policy(publisher, games):
     retention = f"<p>문의 내역의 보관과 삭제. {fields['support_retention']}</p>" if fields["support_retention"] else ""
     transfers = ""
     if fields["advertising_transfers"] and any(g["profile"] == "local-google-rewarded-test" for g in games):
-        transfers = f"<h3>광고 관련 국외 처리</h3><p>{fields['advertising_transfers']}</p>"
+        title = "광고 관련 국외 처리"
+        if any("offline_variant" in game for game in games):
+            title = "Google 테스트 광고 후보판의 국외 처리"
+        transfers = f"<h3>{title}</h3><p>{fields['advertising_transfers']}</p>"
     return f"""
   <article id="inquiries">
     <h2>공통 안내</h2>
